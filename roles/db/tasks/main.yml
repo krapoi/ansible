@@ -56,7 +56,7 @@
   changed_when: false
 - name: TLS 파일 저장 디렉터리
   ansible.builtin.file:
-    path: /var/lib/mysql/sungjuk-tls
+    path: /etc/my.cnf.d/sungjuk-tls
     state: directory
     owner: root
     group: mysql
@@ -64,7 +64,7 @@
 - name: 서버 TLS 자료 설치 (CA 개인키 제외)
   ansible.builtin.copy:
     src: "/root/sungjuk-pki/{{ item }}"
-    dest: "/var/lib/mysql/sungjuk-tls/{{ item }}"
+    dest: "/etc/my.cnf.d/sungjuk-tls/{{ item }}"
     remote_src: true
     owner: root
     group: mysql
@@ -72,7 +72,7 @@
   loop: [ca.crt, server.crt, server.key]
   notify: restart mariadb
 - name: MariaDB TLS 파일 SELinux 레이블 복구
-  ansible.builtin.command: restorecon -Rv /var/lib/mysql/sungjuk-tls
+  ansible.builtin.command: restorecon -Rv /etc/my.cnf.d/sungjuk-tls
   register: db_label
   changed_when: db_label.stdout | length > 0
 - name: DB zone에서 일반 MySQL 서비스/포트 허용 제거

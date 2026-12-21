@@ -139,6 +139,17 @@
     mode: '0644'
     backup: true
   notify: reload httpd
+- name: 기본 ssl.conf 인증서를 롤 인증서로 변경
+  ansible.builtin.lineinfile:
+    path: /etc/httpd/conf.d/ssl.conf
+    regexp: '^SSLCertificate{{ item.key }}File\s'
+    line: 'SSLCertificate{{ item.key }}File {{ item.value }}'
+    backup: true
+  loop:
+    - { key: '', value: '/etc/pki/tls/certs/sungjuk-web.crt' }
+    - { key: 'Key', value: '/etc/pki/tls/private/sungjuk-web.key' }
+  notify: reload httpd
+
 - name: Apache 설정 검사
   ansible.builtin.command: httpd -t
   changed_when: false
